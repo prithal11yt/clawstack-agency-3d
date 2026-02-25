@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>ClawStack — Spatial 3D AI Operations for Founders</title>
+    <meta name="description"
+        content="ClawStack deploys OpenClaw AI agents that reclaim 30+ hours/week. Spatial computing meets enterprise-grade automation for founders." />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#7f0df2",
+                        "accent-cyan": "#00f2ff",
+                        "background-dark": "#020205",
+                        "card-dark": "#0a0a12",
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"]
+                    },
+                    borderRadius: { "DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem", "full": "9999px" },
+                },
+            },
+        }
+    </script>
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+
+        /* === SPATIAL 3D DESIGN SYSTEM === */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px) saturate(180%);
+            -webkit-backdrop-filter: blur(12px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.8);
+        }
+
+        .glass-panel-hover:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(127, 13, 242, 0.4);
+            box-shadow: 0 8px 40px 0 rgba(127, 13, 242, 0.15);
+        }
+
+        .hero-gradient {
+            background: radial-gradient(circle at 50% 50%, rgba(127, 13, 242, 0.15) 0%, rgba(0, 242, 255, 0.05) 30%, transparent 70%);
+        }
+
+        .sphere-glow {
+            box-shadow: 0 0 80px 20px rgba(127, 13, 242, 0.3), 0 0 40px 10px rgba(0, 242, 255, 0.2);
+        }
+
+        .perspective-container {
+            perspective: 1000px;
+        }
+
+        .floating-1 {
+            transform: rotateY(-15deg) rotateX(10deg) translateZ(50px);
+        }
+
+        .floating-2 {
+            transform: rotateY(15deg) rotateX(-5deg) translateZ(80px);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #7f0df2 0%, #00f2ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .section-glow-violet {
+            background: radial-gradient(ellipse at 50% 0%, rgba(127, 13, 242, 0.1) 0%, transparent 60%);
+        }
+
+        .section-glow-cyan {
+            background: radial-gradient(ellipse at 50% 100%, rgba(0, 242, 255, 0.08) 0%, transparent 60%);
+        }
+
+        .orbit-ring {
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+        }
+
+        .node-pulse {
+            animation: nodePulse 3s ease-in-out infinite;
+        }
+
+        @keyframes nodePulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 10px rgba(127, 13, 242, 0.3);
+            }
+
+            50% {
+                box-shadow: 0 0 25px rgba(127, 13, 242, 0.6), 0 0 50px rgba(0, 242, 255, 0.2);
+            }
+        }
+
+        .float-slow {
+            animation: floatSlow 6s ease-in-out infinite;
+        }
+
+        @keyframes floatSlow {
+
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-12px);
+            }
+        }
+
+        .float-medium {
+            animation: floatMedium 5s ease-in-out infinite;
+        }
+
+        @keyframes floatMedium {
+
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-8px);
+            }
+        }
+
+        .dotted-spatial {
+            background-image: radial-gradient(circle, rgba(127, 13, 242, 0.4) 1.5px, transparent 1.5px);
+            background-size: 16px 16px;
+            background-repeat: repeat-x;
+            background-position: center;
+        }
+    </style>
+</head>
+
+<body class="bg-background-dark font-display text-slate-100 overflow-x-hidden selection:bg-primary/30">
+
+    <!-- ============================================ -->
+    <!-- NAVIGATION (Floating Glass Pill) -->
+    <!-- ============================================ -->
+    <nav class="fixed top-6 left-1/2 -translate-x-1/2 z-50 w-full max-w-4xl px-4">
+        <div class="glass-panel rounded-full px-6 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="size-8 bg-primary rounded-lg flex items-center justify-center shadow-lg shadow-primary/40">
+                    <span class="material-symbols-outlined text-white text-xl">deployed_code</span>
+                </div>
+                <span class="font-bold text-lg tracking-tight">ClawStack</span>
+            </div>
+            <div class="hidden md:flex items-center gap-8">
+                <a class="text-sm font-medium text-slate-300 hover:text-white transition-colors"
+                    href="#services">Services</a>
+                <a class="text-sm font-medium text-slate-300 hover:text-white transition-colors"
+                    href="#how-it-works">How It Works</a>
+                <a class="text-sm font-medium text-slate-300 hover:text-white transition-colors"
+                    href="#pricing">Pricing</a>
+                <a class="text-sm font-medium text-slate-300 hover:text-white transition-colors" href="#faq">FAQ</a>
+            </div>
+            <div>
+                <button
+                    class="bg-primary hover:bg-primary/80 text-white text-sm font-bold px-5 py-2 rounded-full transition-all shadow-[0_4px_20px_rgba(127,13,242,0.4)] active:scale-95">
+                    Book a Call
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ============================================ -->
+    <!-- HERO SECTION — Spatial 3D Sphere -->
+    <!-- ============================================ -->
+    <section class="relative min-h-screen flex flex-col items-center justify-center overflow-hidden">
+        <!-- Background effects -->
+        <div class="absolute inset-0 z-0 bg-background-dark">
+            <div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-primary/10 blur-[120px]"></div>
+            <div class="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] rounded-full bg-accent-cyan/5 blur-[150px]">
+            </div>
+            <div class="hero-gradient absolute inset-0 opacity-60"></div>
+        </div>
+
+        <main class="relative z-10 container mx-auto px-4 flex flex-col items-center pt-20">
+            <div class="relative w-full max-w-5xl h-[600px] flex items-center justify-center perspective-container">
+                <!-- 3D Sphere -->
+                <div
+                    class="absolute z-20 w-72 h-72 md:w-80 md:h-80 rounded-full sphere-glow flex items-center justify-center overflow-hidden border border-white/20">
+                    <div
+                        class="absolute inset-0 bg-gradient-to-br from-primary/40 via-transparent to-accent-cyan/40 backdrop-blur-3xl">
+                    </div>
+                    <div class="w-full h-full opacity-60 mix-blend-screen bg-cover bg-center"
+                        style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAjmGMk56RuwAUb7JPJP1pVOlArvKcRyIAnKwdSSs4tPcO2hr6xfJzstqm46SWOanu7EPWCZBr-nF3x1-_c9DQ1An1VD2o8l7WbHEarXVqA5sU1P2SGtFxxxMOY7DBi_pta7KSwvRU-XBIGXLlvGJC6rGDcM_-Ie3re26Bt4latLd2e7b6q8xeRgwhnlyw1qvF22gnlwvEvOiz_SPg3GkfnpxqLZcR_zHW7bzMagAIqH7TKUse8iABStV2o32diajLoUxQOt0xOq90')">
+                    </div>
+                    <div class="absolute inset-0 ring-1 ring-inset ring-white/30 rounded-full"></div>
+                </div>
+
+                <!-- Floating Glass Panel — Left -->
+                <div class="absolute top-20 left-4 md:left-20 z-30 floating-1 hidden lg:block float-slow">
+                    <div class="glass-panel rounded-xl p-5 w-64 border-l-4 border-l-accent-cyan">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-xs font-bold text-accent-cyan uppercase tracking-widest">OpenClaw
+                                Status</span>
+                            <span class="material-symbols-outlined text-accent-cyan text-sm">bolt</span>
+                        </div>
+                        <div class="h-16 w-full flex items-end gap-1">
+                            <div class="w-2 bg-accent-cyan/20 h-8 rounded-full"></div>
+                            <div class="w-2 bg-accent-cyan/30 h-10 rounded-full"></div>
+                            <div class="w-2 bg-accent-cyan/40 h-14 rounded-full"></div>
+                            <div class="w-2 bg-accent-cyan/60 h-12 rounded-full"></div>
+                            <div class="w-2 bg-accent-cyan/80 h-16 rounded-full"></div>
+                            <div class="w-2 bg-accent-cyan h-10 rounded-full"></div>
+                        </div>
+                        <div class="mt-4 flex justify-between items-baseline">
+                            <span class="text-2xl font-bold">99.9%</span>
+                            <span class="text-[10px] text-slate-400">UPTIME REALTIME</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Floating Glass Panel — Right -->
+                <div class="absolute bottom-16 right-4 md:right-16 z-30 floating-2 hidden lg:block float-medium">
+                    <div class="glass-panel rounded-xl p-6 w-60 border-r-4 border-r-primary">
+                        <div class="text-primary mb-2">
+                            <span class="material-symbols-outlined text-3xl">schedule</span>
+                        </div>
+                        <span class="text-3xl font-bold tracking-tight text-white">32.5 Hours</span>
+                        <span class="text-sm font-medium text-slate-400 block">Reclaimed / month</span>
+                        <div class="mt-4 pt-4 border-t border-white/10">
+                            <div class="flex items-center gap-2">
+                                <span class="size-2 rounded-full bg-green-400 animate-pulse"></span>
+                                <span class="text-[10px] font-bold text-slate-300 uppercase tracking-tighter">AI
+                                    Efficiency Peak</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Orbit Rings -->
+                <div class="orbit-ring w-[500px] h-[500px]"></div>
+                <div class="orbit-ring w-[700px] h-[700px] opacity-50"></div>
+
+                <!-- Hero Text -->
+                <div class="relative z-40 text-center max-w-3xl flex flex-col items-center">
+                    <div class="mb-4 py-1 px-4 rounded-full border border-primary/30 bg-primary/5 backdrop-blur-md">
+                        <span class="text-xs font-bold text-primary tracking-widest uppercase">Autonomous Infrastructure
+                            Agency</span>
+                    </div>
+                    <h1
+                        class="text-5xl md:text-7xl font-bold tracking-tight text-white leading-[1.1] drop-shadow-[0_10px_10px_rgba(0,0,0,0.5)]">
+                        The Future of Operations is <span class="gradient-text">Autonomous</span>
+                    </h1>
+                    <p class="mt-8 text-lg text-slate-400 max-w-xl leading-relaxed">
+                        ClawStack implements OpenClaw AI architectures that reclaim thousands of human-hours. Spatial
+                        computing meets enterprise-grade automation.
+                    </p>
+                    <div class="mt-10 flex flex-col sm:flex-row gap-4">
+                        <button
+                            class="bg-primary text-white font-bold py-4 px-10 rounded-xl shadow-xl shadow-primary/20 hover:-translate-y-1 transition-all active:scale-95">
+                            Launch Project
+                        </button>
+                        <button
+                            class="glass-panel text-white font-bold py-4 px-10 rounded-xl hover:bg-white/10 transition-all border border-white/10 active:scale-95">
+                            View Roadmap
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Network Status Badge -->
+        <div class="fixed bottom-10 left-10 z-50 pointer-events-none hidden xl:block">
+            <div class="glass-panel p-4 rounded-2xl flex flex-col gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="size-2 rounded-full bg-accent-cyan shadow-[0_0_8px_#00f2ff]"></div>
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Network Active</span>
+                </div>
+                <span class="text-xs text-slate-300">Latency: 12ms</span>
+                <span class="text-xs text-slate-300">Nodes: 42</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- SERVICES SECTION — Floating 3D Panels -->
+    <!-- ============================================ -->
+    <section id="services" class="relative py-32 px-6 overflow-hidden">
+        <div class="absolute inset-0 section-glow-violet pointer-events-none"></div>
+        <div class="max-w-6xl mx-auto relative z-10">
+            <div class="text-center mb-20">
+                <div
+                    class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-accent-cyan/30 bg-accent-cyan/5 mb-6">
+                    <span class="size-2 rounded-full bg-accent-cyan shadow-[0_0_6px_#00f2ff]"></span>
+                    <span class="text-xs font-bold text-accent-cyan uppercase tracking-widest">What We Build</span>
+                </div>
+                <h2 class="text-4xl md:text-6xl font-bold tracking-tight mb-6">Your AI Operations <span
+                        class="gradient-text">Layer</span></h2>
+                <p class="text-slate-400 text-lg max-w-2xl mx-auto">From architecture to deployment — we handle every
+                    step of building your autonomous AI workforce.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 perspective-container">
+                <!-- Service 1 -->
+                <div class="glass-panel glass-panel-hover rounded-2xl p-8 transition-all duration-500 float-slow group">
+                    <div
+                        class="size-16 rounded-xl bg-gradient-to-br from-primary/20 to-accent-cyan/10 flex items-center justify-center mb-8 node-pulse">
+                        <span class="material-symbols-outlined text-primary text-3xl">settings_input_component</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-4">Full OpenClaw Setup</h3>
+                    <p class="text-slate-400 leading-relaxed mb-6">We install, configure, and deploy OpenClaw on your
+                        infrastructure. Connect to WhatsApp, Slack, Telegram, email — ready in 48 hours.</p>
+                    <div
+                        class="flex items-center gap-2 text-accent-cyan text-sm font-bold group-hover:gap-3 transition-all">
+                        <span>Learn more</span>
+                        <span class="material-symbols-outlined text-sm">arrow_forward</span>
+                    </div>
+                </div>
+                <!-- Service 2 -->
+                <div
+                    class="glass-panel glass-panel-hover rounded-2xl p-8 transition-all duration-500 float-medium group md:-translate-y-4">
+                    <div
+                        class="size-16 rounded-xl bg-gradient-to-br from-primary/20 to-accent-cyan/10 flex items-center justify-center mb-8 node-pulse">
+                        <span class="material-symbols-outlined text-accent-cyan text-3xl">school</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-4">Founder Training Program</h3>
+                    <p class="text-slate-400 leading-relaxed mb-6">Hands-on workshops teaching you to create custom AI
+                        agents, write effective prompts, and automate workflows. No coding required.</p>
+                    <div
+                        class="flex items-center gap-2 text-accent-cyan text-sm font-bold group-hover:gap-3 transition-all">
+                        <span>Learn more</span>
+                        <span class="material-symbols-outlined text-sm">arrow_forward</span>
+                    </div>
+                </div>
+                <!-- Service 3 -->
+                <div class="glass-panel glass-panel-hover rounded-2xl p-8 transition-all duration-500 float-slow group">
+                    <div
+                        class="size-16 rounded-xl bg-gradient-to-br from-primary/20 to-accent-cyan/10 flex items-center justify-center mb-8 node-pulse">
+                        <span class="material-symbols-outlined text-primary text-3xl">insights</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-4">Agent Strategy &amp; Scaling</h3>
+                    <p class="text-slate-400 leading-relaxed mb-6">We architect your AI agent ecosystem — inbox triage,
+                        automated outreach, content pipelines, and customer support, built for scale.</p>
+                    <div
+                        class="flex items-center gap-2 text-accent-cyan text-sm font-bold group-hover:gap-3 transition-all">
+                        <span>Learn more</span>
+                        <span class="material-symbols-outlined text-sm">arrow_forward</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- HOW IT WORKS — Spatial Timeline -->
+    <!-- ============================================ -->
+    <section id="how-it-works" class="relative py-32 px-6 overflow-hidden">
+        <div class="absolute inset-0 section-glow-cyan pointer-events-none"></div>
+        <div class="max-w-6xl mx-auto relative z-10">
+            <div class="text-center mb-20">
+                <div
+                    class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-primary/30 bg-primary/5 mb-6">
+                    <span class="material-symbols-outlined text-primary text-sm">route</span>
+                    <span class="text-xs font-bold text-primary uppercase tracking-widest">The Process</span>
+                </div>
+                <h2 class="text-4xl md:text-6xl font-bold tracking-tight mb-6">From Zero to <span
+                        class="gradient-text">Autonomous</span></h2>
+                <p class="text-slate-400 text-lg max-w-xl mx-auto">Three spatial nodes. One orbital path to full AI
+                    automation.</p>
+            </div>
+
+            <div class="relative">
+                <!-- Connecting Dotted Line -->
+                <div class="hidden md:block absolute top-24 left-[15%] right-[15%] h-[2px] dotted-spatial z-0"></div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-12 relative z-10">
+                    <!-- Node 01 -->
+                    <div class="flex flex-col items-center text-center group">
+                        <div
+                            class="w-28 h-28 mb-8 rounded-full glass-panel flex items-center justify-center node-pulse relative">
+                            <span class="text-4xl font-bold gradient-text">01</span>
+                            <div class="orbit-ring w-36 h-36 border-primary/20"></div>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-3 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-accent-cyan">search</span>
+                            Discovery Call
+                        </h3>
+                        <p class="text-slate-400 leading-relaxed max-w-[280px]">We audit your workflows, identify
+                            automation opportunities, and map your ideal AI architecture.</p>
+                    </div>
+                    <!-- Node 02 -->
+                    <div class="flex flex-col items-center text-center group">
+                        <div
+                            class="w-28 h-28 mb-8 rounded-full glass-panel flex items-center justify-center node-pulse relative">
+                            <span class="text-4xl font-bold gradient-text">02</span>
+                            <div class="orbit-ring w-36 h-36 border-accent-cyan/20"></div>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-3 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-accent-cyan">bolt</span>
+                            Setup &amp; Deploy
+                        </h3>
+                        <p class="text-slate-400 leading-relaxed max-w-[280px]">We install OpenClaw, configure agents,
+                            connect your tools, and run testing — typically 72 hours.</p>
+                    </div>
+                    <!-- Node 03 -->
+                    <div class="flex flex-col items-center text-center group">
+                        <div
+                            class="w-28 h-28 mb-8 rounded-full glass-panel flex items-center justify-center node-pulse relative">
+                            <span class="text-4xl font-bold gradient-text">03</span>
+                            <div class="orbit-ring w-36 h-36 border-primary/20"></div>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-3 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-accent-cyan">query_stats</span>
+                            Train &amp; Optimize
+                        </h3>
+                        <p class="text-slate-400 leading-relaxed max-w-[280px]">We train your team, then provide 30 days
+                            of optimization support to maximize ROI.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-20 text-center">
+                <button
+                    class="bg-primary text-white font-bold py-4 px-10 rounded-xl shadow-xl shadow-primary/20 hover:-translate-y-1 transition-all active:scale-95">
+                    Start Your Discovery Call
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- USE CASES — Spatial Depth Cards -->
+    <!-- ============================================ -->
+    <section class="relative py-32 px-6 overflow-hidden">
+        <div class="absolute inset-0 section-glow-violet pointer-events-none"></div>
+        <div class="max-w-7xl mx-auto relative z-10">
+            <div class="text-center mb-20">
+                <div
+                    class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-accent-cyan/30 bg-accent-cyan/5 mb-6">
+                    <span class="material-symbols-outlined text-accent-cyan text-sm">auto_awesome</span>
+                    <span class="text-xs font-bold text-accent-cyan uppercase tracking-widest">Use Cases</span>
+                </div>
+                <h2 class="text-4xl md:text-6xl font-bold tracking-tight mb-6">What Founders Are <span
+                        class="gradient-text">Automating</span></h2>
+                <p class="text-slate-400 text-lg max-w-2xl mx-auto">Your AI agent fleet handles the heavy lifting while
+                    you focus on strategy and growth.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div
+                    class="glass-panel glass-panel-hover rounded-2xl p-8 transition-all duration-500 group relative overflow-hidden">
+                    <div class="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-primary to-accent-cyan"></div>
+                    <div
+                        class="size-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary mb-6 group-hover:scale-110 transition-transform node-pulse">
+                        <span class="material-symbols-outlined">mark_email_unread</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Email &amp; Inbox Triage</h3>
+                    <p class="text-slate-400 leading-relaxed">AI agents monitor, prioritize, and draft responses. Cut
+                        email time from 2 hours to 15 minutes daily.</p>
+                </div>
+                <div
+                    class="glass-panel glass-panel-hover rounded-2xl p-8 transition-all duration-500 group relative overflow-hidden">
+                    <div class="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-accent-cyan to-primary"></div>
+                    <div
+                        class="size-12 rounded-xl bg-accent-cyan/10 flex items-center justify-center text-accent-cyan mb-6 group-hover:scale-110 transition-transform node-pulse">
+                        <span class="material-symbols-outlined">campaign</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Automated Client Outreach</h3>
+                    <p class="text-slate-400 leading-relaxed">Personalized cold outreach at scale. Research prospects,
+                        craft messages, and follow up — on autopilot.</p>
+                </div>
+                <div
+                    class="glass-panel glass-panel-hover rounded-2xl p-8 transition-all duration-500 group relative overflow-hidden">
+                    <div class="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-primary to-accent-cyan"></div>
+                    <div
+                        class="size-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary mb-6 group-hover:scale-110 transition-transform node-pulse">
+                        <span class="material-symbols-outlined">auto_graph</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Content &amp; SEO Pipeline</h3>
+                    <p class="text-slate-400 leading-relaxed">From keyword research to draft creation. Blog posts,
+                        social content, and SEO analysis while you sleep.</p>
+                </div>
+                <div
+                    class="glass-panel glass-panel-hover rounded-2xl p-8 transition-all duration-500 group relative overflow-hidden">
+                    <div class="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-accent-cyan to-primary"></div>
+                    <div
+                        class="size-12 rounded-xl bg-accent-cyan/10 flex items-center justify-center text-accent-cyan mb-6 group-hover:scale-110 transition-transform node-pulse">
+                        <span class="material-symbols-outlined">support_agent</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Customer Support Agent</h3>
+                    <p class="text-slate-400 leading-relaxed">24/7 support on WhatsApp, Telegram, or Slack that handles
+                        FAQs, routes tickets, and escalates intelligently.</p>
+                </div>
+                <div
+                    class="glass-panel glass-panel-hover rounded-2xl p-8 transition-all duration-500 group relative overflow-hidden">
+                    <div class="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-primary to-accent-cyan"></div>
+                    <div
+                        class="size-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary mb-6 group-hover:scale-110 transition-transform node-pulse">
+                        <span class="material-symbols-outlined">calendar_today</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Calendar &amp; Task Management</h3>
+                    <p class="text-slate-400 leading-relaxed">Manage your schedule, set reminders, book meetings, and
+                        sync across Notion, Trello, and Google Calendar.</p>
+                </div>
+                <div
+                    class="glass-panel glass-panel-hover rounded-2xl p-8 transition-all duration-500 group relative overflow-hidden">
+                    <div class="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-accent-cyan to-primary"></div>
+                    <div
+                        class="size-12 rounded-xl bg-accent-cyan/10 flex items-center justify-center text-accent-cyan mb-6 group-hover:scale-110 transition-transform node-pulse">
+                        <span class="material-symbols-outlined">monetization_on</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Financial Monitoring</h3>
+                    <p class="text-slate-400 leading-relaxed">Track expenses, analyze spending patterns, and receive
+                        proactive alerts — your personal AI CFO.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- RESULTS / SOCIAL PROOF — Spatial Metrics -->
+    <!-- ============================================ -->
+    <section class="relative py-32 px-6 overflow-hidden">
+        <div class="absolute inset-0 section-glow-cyan pointer-events-none"></div>
+        <div class="max-w-6xl mx-auto relative z-10">
+            <div class="text-center mb-20">
+                <div
+                    class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-primary/30 bg-primary/5 mb-6">
+                    <span class="material-symbols-outlined text-primary text-sm">trending_up</span>
+                    <span class="text-xs font-bold text-primary uppercase tracking-widest">Real Impact</span>
+                </div>
+                <h2 class="text-4xl md:text-6xl font-bold tracking-tight mb-6">The Numbers Speak <span
+                        class="gradient-text">For Themselves</span></h2>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-20">
+                <div class="glass-panel rounded-2xl p-8 text-center group hover:border-primary/40 transition-all">
+                    <p class="text-5xl font-bold gradient-text mb-2 group-hover:scale-110 transition-transform">30+</p>
+                    <p class="text-slate-400 text-sm font-medium uppercase tracking-wider">Hours Saved / Week</p>
+                    <div class="mt-4 mx-auto h-1 w-10 bg-primary/30 rounded-full"></div>
+                </div>
+                <div class="glass-panel rounded-2xl p-8 text-center group hover:border-accent-cyan/40 transition-all">
+                    <p class="text-5xl font-bold gradient-text mb-2 group-hover:scale-110 transition-transform">40%</p>
+                    <p class="text-slate-400 text-sm font-medium uppercase tracking-wider">Cost Reduction</p>
+                    <div class="mt-4 mx-auto h-1 w-10 bg-accent-cyan/30 rounded-full"></div>
+                </div>
+                <div class="glass-panel rounded-2xl p-8 text-center group hover:border-primary/40 transition-all">
+                    <p class="text-5xl font-bold gradient-text mb-2 group-hover:scale-110 transition-transform">48hrs
+                    </p>
+                    <p class="text-slate-400 text-sm font-medium uppercase tracking-wider">Average Setup</p>
+                    <div class="mt-4 mx-auto h-1 w-10 bg-primary/30 rounded-full"></div>
+                </div>
+                <div class="glass-panel rounded-2xl p-8 text-center group hover:border-accent-cyan/40 transition-all">
+                    <p class="text-5xl font-bold gradient-text mb-2 group-hover:scale-110 transition-transform">200+</p>
+                    <p class="text-slate-400 text-sm font-medium uppercase tracking-wider">Founders Onboarded</p>
+                    <div class="mt-4 mx-auto h-1 w-10 bg-accent-cyan/30 rounded-full"></div>
+                </div>
+            </div>
+
+            <!-- Testimonial -->
+            <div class="max-w-4xl mx-auto">
+                <div class="glass-panel rounded-3xl p-8 md:p-12 relative overflow-hidden">
+                    <div class="absolute -top-10 -right-10 w-40 h-40 bg-primary/10 rounded-full blur-3xl"></div>
+                    <div class="absolute -bottom-10 -left-10 w-32 h-32 bg-accent-cyan/10 rounded-full blur-3xl"></div>
+                    <div class="relative z-10">
+                        <span
+                            class="material-symbols-outlined text-primary text-5xl opacity-40 mb-6 block">format_quote</span>
+                        <blockquote class="text-2xl md:text-3xl text-white font-medium leading-relaxed italic mb-8">
+                            "ClawStack set up our entire AI operations in 2 days. We replaced 3 freelancers and saved
+                            <span class="text-accent-cyan font-bold">$4,500 every single month</span>. The ROI was
+                            immediate."
+                        </blockquote>
+                        <div class="flex items-center gap-4 border-t border-white/10 pt-8">
+                            <div
+                                class="size-14 rounded-full bg-gradient-to-br from-primary to-accent-cyan flex items-center justify-center text-white font-bold text-xl node-pulse">
+                                S</div>
+                            <div>
+                                <p class="text-white text-lg font-bold">Sarah K.</p>
+                                <p class="text-slate-400 text-sm">Solo Founder, E-commerce</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- PRICING — Spatial Glass Cards -->
+    <!-- ============================================ -->
+    <section id="pricing" class="relative py-32 px-6 overflow-hidden">
+        <div class="absolute inset-0 section-glow-violet pointer-events-none"></div>
+        <div class="max-w-6xl mx-auto relative z-10">
+            <div class="text-center mb-20">
+                <div
+                    class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-accent-cyan/30 bg-accent-cyan/5 mb-6">
+                    <span class="material-symbols-outlined text-accent-cyan text-sm">toll</span>
+                    <span class="text-xs font-bold text-accent-cyan uppercase tracking-widest">Pricing</span>
+                </div>
+                <h2 class="text-4xl md:text-6xl font-bold tracking-tight mb-6">Transparent Pricing. <span
+                        class="gradient-text">No Surprises.</span></h2>
+                <p class="text-slate-400 text-lg max-w-xl mx-auto">Choose the plan that matches your stage. All plans
+                    include full OpenClaw setup.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
+                <!-- Starter -->
+                <div class="glass-panel glass-panel-hover rounded-2xl p-8 flex flex-col transition-all duration-300">
+                    <h3 class="text-xl font-bold text-white mb-2">Starter</h3>
+                    <p class="text-slate-400 text-sm mb-8">For solo founders and pilot projects.</p>
+                    <div class="mb-8">
+                        <span class="text-5xl font-bold text-white">$1,497</span>
+                        <span class="text-slate-400 text-sm ml-2">one-time</span>
+                    </div>
+                    <ul class="space-y-4 mb-10 flex-grow">
+                        <li class="flex items-start gap-3 text-sm text-slate-300">
+                            <span class="material-symbols-outlined text-accent-cyan text-sm mt-0.5">check_circle</span>
+                            Full OpenClaw installation &amp; config
+                        </li>
+                        <li class="flex items-start gap-3 text-sm text-slate-300">
+                            <span class="material-symbols-outlined text-accent-cyan text-sm mt-0.5">check_circle</span>
+                            2 AI agents (email + calendar)
+                        </li>
+                        <li class="flex items-start gap-3 text-sm text-slate-300">
+                            <span class="material-symbols-outlined text-accent-cyan text-sm mt-0.5">check_circle</span>
+                            1 platform integration
+                        </li>
+                        <li class="flex items-start gap-3 text-sm text-slate-300">
+                            <span class="material-symbols-outlined text-accent-cyan text-sm mt-0.5">check_circle</span>
+                            2-hour founder training
+                        </li>
+                        <li class="flex items-start gap-3 text-sm text-slate-300">
+                            <span class="material-symbols-outlined text-accent-cyan text-sm mt-0.5">check_circle</span>
+                            14 days email support
+                        </li>
+                    </ul>
+                    <button
+                        class="w-full py-4 rounded-xl border border-primary/30 text-primary font-bold text-sm hover:bg-primary/10 transition-all">
+                        Get Started
+                    </button>
+                </div>
+
+                <!-- Growth (Featured) -->
+                <div
+                    class="relative glass-panel rounded-2xl p-8 flex flex-col border-primary shadow-[0_0_60px_rgba(127,13,242,0.2)] md:scale-105 z-10">
+                    <div
+                        class="absolute -top-4 left-1/2 -translate-x-1/2 bg-gradient-to-r from-primary to-accent-cyan text-white text-[10px] font-bold uppercase tracking-widest px-5 py-1.5 rounded-full shadow-lg">
+                        Most Popular
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-2">Growth</h3>
+                    <p class="text-slate-400 text-sm mb-8">Our most effective package for scaling teams.</p>
+                    <div class="mb-8">
+                        <span class="text-5xl font-bold text-white">$2,997</span>
+                        <span class="text-slate-400 text-sm ml-2">one-time</span>
+                    </div>
+                    <ul class="space-y-4 mb-10 flex-grow">
+                        <li class="flex items-start gap-3 text-sm text-slate-300">
+                            <span class="material-symbols-outlined text-accent-cyan text-sm mt-0.5">check_circle</span>
+                            Everything in Starter, plus:
+                        </li>
+                        <li class="flex items-start gap-3 text-sm text-slate-300">
+                            <span class="material-symbols-outlined text-accent-cyan text-sm mt-0.5">check_circle</span>
+                            Up to 5 custom AI agents
+                        </li>
+                        <li class="flex items-start gap-3 text-sm text-slate-300">
+                            <span class="material-symbols-outlined text-accent-cyan text-sm mt-0.5">check_circle</span>
+                            Multi-platform (Slack, WhatsApp, Telegram)
+                        </li>
+                        <li class="flex items-start gap-3 text-sm text-slate-300">
+                            <span class="material-symbols-outlined text-accent-cyan text-sm mt-0.5">check_circle</span>
+                            Custom workflow automation
+                        </li>
+                        <li class="flex items-start gap-3 text-sm text-slate-300">
+                            <span class="material-symbols-outlined text-accent-cyan text-sm mt-0.5">check_circle</span>
+                            4-hour hands-on workshop
+                        </li>
+                        <li class="flex items-start gap-3 text-sm text-slate-300">
+                            <span class="material-symbols-outlined text-accent-cyan text-sm mt-0.5">check_circle</span>
+                            30 days priority support
+                        </li>
+                    </ul>
+                    <button
+                        class="w-full py-4 rounded-xl bg-gradient-to-r from-primary to-accent-cyan text-white font-bold text-sm hover:opacity-90 transition-all shadow-lg shadow-primary/20">
+                        Get Started
+                    </button>
+                </div>
+
+                <!-- Enterprise -->
+                <div class="glass-panel glass-panel-hover rounded-2xl p-8 flex flex-col transition-all duration-300">
+                    <h3 class="text-xl font-bold text-white mb-2">Enterprise</h3>
+                    <p class="text-slate-400 text-sm mb-8">Full-scale AI transformation for growing teams.</p>
+                    <div class="mb-8">
+                        <span class="text-5xl font-bold text-white">Custom</span>
+                        <span class="text-slate-400 text-sm ml-2">let's talk</span>
+                    </div>
+                    <ul class="space-y-4 mb-10 flex-grow">
+                        <li class="flex items-start gap-3 text-sm text-slate-300">
+                            <span class="material-symbols-outlined text-accent-cyan text-sm mt-0.5">check_circle</span>
+                            Everything in Growth, plus:
+                        </li>
+                        <li class="flex items-start gap-3 text-sm text-slate-300">
+                            <span class="material-symbols-outlined text-accent-cyan text-sm mt-0.5">check_circle</span>
+                            Unlimited AI agents
+                        </li>
+                        <li class="flex items-start gap-3 text-sm text-slate-300">
+                            <span class="material-symbols-outlined text-accent-cyan text-sm mt-0.5">check_circle</span>
+                            Advanced agent orchestration
+                        </li>
+                        <li class="flex items-start gap-3 text-sm text-slate-300">
+                            <span class="material-symbols-outlined text-accent-cyan text-sm mt-0.5">check_circle</span>
+                            Team-wide training program
+                        </li>
+                        <li class="flex items-start gap-3 text-sm text-slate-300">
+                            <span class="material-symbols-outlined text-accent-cyan text-sm mt-0.5">check_circle</span>
+                            Dedicated account manager
+                        </li>
+                        <li class="flex items-start gap-3 text-sm text-slate-300">
+                            <span class="material-symbols-outlined text-accent-cyan text-sm mt-0.5">check_circle</span>
+                            90 days white-glove support
+                        </li>
+                    </ul>
+                    <button
+                        class="w-full py-4 rounded-xl border border-primary/30 text-primary font-bold text-sm hover:bg-primary/10 transition-all">
+                        Book a Call
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- FAQ — Spatial Glass Panels -->
+    <!-- ============================================ -->
+    <section id="faq" class="relative py-32 px-6 overflow-hidden">
+        <div class="absolute inset-0 section-glow-cyan pointer-events-none"></div>
+        <div class="max-w-6xl mx-auto relative z-10">
+            <div class="text-center mb-20">
+                <h2 class="text-4xl md:text-5xl font-bold tracking-tight mb-4">Frequently Asked <span
+                        class="gradient-text">Questions</span></h2>
+                <p class="text-slate-400 max-w-2xl mx-auto">Everything you need to know about implementing OpenClaw with
+                    ClawStack.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="glass-panel glass-panel-hover rounded-2xl p-8 transition-all duration-300">
+                    <div
+                        class="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary mb-6 node-pulse">
+                        <span class="material-symbols-outlined">payments</span>
+                    </div>
+                    <h3 class="text-lg font-bold leading-tight mb-3">Is OpenClaw really free?</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">Yes — 100% open-source. You only pay for AI API
+                        calls (~$100-300/mo) and our professional setup services.</p>
+                </div>
+                <div class="glass-panel glass-panel-hover rounded-2xl p-8 transition-all duration-300">
+                    <div
+                        class="w-12 h-12 rounded-xl bg-accent-cyan/10 flex items-center justify-center text-accent-cyan mb-6 node-pulse">
+                        <span class="material-symbols-outlined">terminal</span>
+                    </div>
+                    <h3 class="text-lg font-bold leading-tight mb-3">Do I need technical skills?</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">Not at all. We handle all technical work. Our
+                        training ensures you manage agents through simple natural language.</p>
+                </div>
+                <div class="glass-panel glass-panel-hover rounded-2xl p-8 transition-all duration-300">
+                    <div
+                        class="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary mb-6 node-pulse">
+                        <span class="material-symbols-outlined">query_stats</span>
+                    </div>
+                    <h3 class="text-lg font-bold leading-tight mb-3">What's the typical ROI?</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">Most founders see ROI within the first week.
+                        Saving 30+ hrs/week at $50/hr = $6,000+/month reclaimed.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- FOOTER — Spatial -->
+    <!-- ============================================ -->
+    <footer class="relative pt-20 pb-10 px-6 border-t border-white/5">
+        <div class="max-w-6xl mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-8 mb-20">
+                <!-- Brand -->
+                <div class="flex flex-col gap-6">
+                    <div class="flex items-center gap-3">
+                        <div
+                            class="size-8 bg-primary rounded-lg flex items-center justify-center shadow-lg shadow-primary/40">
+                            <span class="material-symbols-outlined text-white text-xl">deployed_code</span>
+                        </div>
+                        <span class="text-xl font-bold tracking-tight text-white">ClawStack</span>
+                    </div>
+                    <p class="text-slate-400 text-sm leading-relaxed max-w-[240px]">OpenClaw implementation for founders
+                        who move fast. Spatial computing meets AI operations.</p>
+                    <div class="flex gap-4">
+                        <a class="w-10 h-10 rounded-full glass-panel flex items-center justify-center text-slate-400 hover:text-primary hover:border-primary/40 transition-all"
+                            href="#">
+                            <span class="material-symbols-outlined text-[20px]">brand_awareness</span>
+                        </a>
+                        <a class="w-10 h-10 rounded-full glass-panel flex items-center justify-center text-slate-400 hover:text-accent-cyan hover:border-accent-cyan/40 transition-all"
+                            href="#">
+                            <span class="material-symbols-outlined text-[20px]">hub</span>
+                        </a>
+                        <a class="w-10 h-10 rounded-full glass-panel flex items-center justify-center text-slate-400 hover:text-primary hover:border-primary/40 transition-all"
+                            href="#">
+                            <span class="material-symbols-outlined text-[20px]">code</span>
+                        </a>
+                    </div>
+                </div>
+                <!-- Services -->
+                <div class="flex flex-col gap-6">
+                    <h4 class="text-sm font-semibold uppercase tracking-wider text-white">Services</h4>
+                    <ul class="flex flex-col gap-4 text-sm">
+                        <li><a class="text-slate-400 hover:text-primary transition-colors" href="#">Setup</a></li>
+                        <li><a class="text-slate-400 hover:text-primary transition-colors" href="#">Training</a></li>
+                        <li><a class="text-slate-400 hover:text-primary transition-colors" href="#">Strategy</a></li>
+                        <li><a class="text-slate-400 hover:text-primary transition-colors" href="#">Support</a></li>
+                    </ul>
+                </div>
+                <!-- Resources -->
+                <div class="flex flex-col gap-6">
+                    <h4 class="text-sm font-semibold uppercase tracking-wider text-white">Resources</h4>
+                    <ul class="flex flex-col gap-4 text-sm">
+                        <li><a class="text-slate-400 hover:text-accent-cyan transition-colors" href="#">Blog</a></li>
+                        <li><a class="text-slate-400 hover:text-accent-cyan transition-colors"
+                                href="#">Documentation</a></li>
+                        <li><a class="text-slate-400 hover:text-accent-cyan transition-colors" href="#">Case Studies</a>
+                        </li>
+                        <li><a class="text-slate-400 hover:text-accent-cyan transition-colors" href="#">FAQ</a></li>
+                    </ul>
+                </div>
+                <!-- Contact -->
+                <div class="flex flex-col gap-6">
+                    <h4 class="text-sm font-semibold uppercase tracking-wider text-white">Contact</h4>
+                    <div class="flex flex-col gap-4 text-sm">
+                        <div class="flex items-center gap-3 text-slate-400">
+                            <span class="material-symbols-outlined text-[18px]">mail</span>
+                            <span>hello@clawstack.com</span>
+                        </div>
+                        <div class="flex items-center gap-3 text-slate-400">
+                            <span class="material-symbols-outlined text-[18px]">call</span>
+                            <span>+1 (555) 012-3456</span>
+                        </div>
+                        <a class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-white font-medium hover:bg-primary/80 transition-all w-fit mt-2 shadow-lg shadow-primary/20"
+                            href="#">
+                            Book a Call
+                            <span class="material-symbols-outlined text-[18px]">calendar_today</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <!-- Bottom Bar -->
+            <div
+                class="pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-slate-500">
+                <p>© 2026 ClawStack Agency. All rights reserved.</p>
+                <div class="flex gap-6">
+                    <a class="hover:text-primary transition-colors" href="#">Privacy Policy</a>
+                    <a class="hover:text-primary transition-colors" href="#">Terms of Service</a>
+                    <a class="hover:text-primary transition-colors" href="#">Cookie Policy</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+</body>
+
+</html>
